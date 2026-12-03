@@ -78,6 +78,9 @@ export async function fetchItemsPageWithRaw(args: {
     ${FIELD_CONFIG_FRAGMENT}
   `
   const argsArr: string[] = ['api', 'graphql', '-f', `query=${query}`]
+  if (!args.unsupportedFields.has('issueFieldValues')) {
+    argsArr.push('-H', 'GraphQL-Features: issue_fields')
+  }
   argsArr.push('-f', `owner=${args.owner}`)
   argsArr.push('-F', `num=${args.projectNumber}`)
   argsArr.push('-f', `q=${args.query}`)

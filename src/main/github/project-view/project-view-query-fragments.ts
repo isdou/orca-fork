@@ -86,7 +86,7 @@ export function fieldValuesSelection(
           ... on IssueFieldTextValue { text: value }
           ... on IssueFieldNumberValue { number: value }
           ... on IssueFieldDateValue { date: value }
-          ... on IssueFieldSingleSelectValue { name color optionId value }
+          ... on IssueFieldSingleSelectValue { name color optionId }
         }
       }
     `

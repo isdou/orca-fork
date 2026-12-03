@@ -62,7 +62,12 @@ export function unsupportedItemFieldsFromErrors(
   if (/preview/i.test(stderr) && /\bparent\b/i.test(stderr)) {
     unsupported.add('parent')
   }
-  if (/projectv2itemissuefieldvalue/i.test(stderr) && schemaMissMessage(stderr)) {
+  if (
+    /(?:projectv2itemissuefieldvalue|issuefield(?:date|number|text|singleselect)?value)/i.test(
+      stderr
+    ) &&
+    schemaMissMessage(stderr)
+  ) {
     unsupported.add('issueFieldValues')
   }
   for (const error of errors) {
@@ -70,6 +75,13 @@ export function unsupportedItemFieldsFromErrors(
     const message = error.message ?? ''
     if (!SCHEMA_MISS_CODES.includes(code) && !(code === '' && schemaMissMessage(message))) {
       continue
+    }
+    if (
+      /(?:projectv2itemissuefieldvalue|issuefield(?:date|number|text|singleselect)?value)/i.test(
+        `${message} ${error.extensions?.typeName ?? ''} ${error.extensions?.fieldName ?? ''} ${(error.path ?? []).join(' ')}`
+      )
+    ) {
+      unsupported.add('issueFieldValues')
     }
     for (const field of OPTIONAL_PROJECT_ITEM_FIELDS) {
       const name = OPTIONAL_FIELD_ERROR_NAME[field]

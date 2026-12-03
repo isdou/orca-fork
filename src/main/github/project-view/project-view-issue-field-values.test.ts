@@ -167,8 +167,10 @@ it('marks ProjectV2ItemIssueFieldValue schema rejections as unsupported issue fi
 
 it('retries project items without issue field values when the host schema rejects them', async () => {
   const owner = 'issue-fields-55958'
+  const calls: string[][] = []
   const queries: string[] = []
   vi.mocked(ghExecFileAsync).mockImplementation(async (args) => {
+    calls.push([...args])
     const query = args.find((arg) => arg.startsWith('query=')) ?? ''
     queries.push(query)
     if (query.includes('ProjectV2ItemIssueFieldValue')) {
@@ -225,8 +227,11 @@ it('retries project items without issue field values when the host schema reject
   expect(queries[0]).toContain('text: value')
   expect(queries[0]).toContain('number: value')
   expect(queries[0]).toContain('date: value')
+  expect(queries[0]).toContain('... on IssueFieldSingleSelectValue { name color optionId }')
+  expect(calls[0]).toContain('GraphQL-Features: issue_fields')
   expect(queries).toHaveLength(2)
   expect(queries[1]).not.toContain('ProjectV2ItemIssueFieldValue')
+  expect(calls[1]).not.toContain('GraphQL-Features: issue_fields')
   expect(result).toEqual({
     ok: true,
     totalCount: 1,
